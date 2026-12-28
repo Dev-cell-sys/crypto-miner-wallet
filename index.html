@@ -21,8 +21,9 @@ small{color:#94a3b8}
 let coins=[];
 async function load(){
  try{
-  let r=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=50&page=1&price_change_percentage=24h');
-  if(!Array.isArray(coins))throw new Error('rate limit');
+  let r=await fetch('https://api.coinpaprika.com/v1/tickers?limit=20');
+let data=await r.json();
+coins=data.map(c=>({name:c.name,symbol:c.symbol.toLowerCase(),current_price:c.quotes.USD.price,price_change_percentage_24h:c.quotes.USD.percent_change_24h}));
   document.getElementById('status').textContent='Updated '+new Date().toLocaleTimeString();
   show(coins);
  }catch(e){if(!coins.length)document.getElementById('status').textContent='Network error, try again';}
