@@ -18,12 +18,12 @@ small{color:#94a3b8}
 <input id="search" placeholder="Search coin...">
 <div id="list"></div>
 <script>
-let coins=[];
+let coins=[],ngn=1550;
 async function load(){
- try{
+ try{let fx=await(await fetch('https://open.er-api.com/v6/latest/USD')).json();if(fx.rates&&fx.rates.NGN)ngn=fx.rates.NGN;}catch(e){}
   let r=await fetch('https://api.coinpaprika.com/v1/tickers?limit=20');
 let data=await r.json();
-coins=data.map(c=>({name:c.name,symbol:c.symbol.toLowerCase(),current_price:c.quotes.USD.price,price_change_percentage_24h:c.quotes.USD.percent_change_24h}));
+coins=data.map(c=>({id:c.id,name:c.name,
   document.getElementById('status').textContent='Updated '+new Date().toLocaleTimeString();
   show(coins);
  }catch(e){if(!coins.length)document.getElementById('status').textContent='Network error, try again';}
@@ -31,8 +31,8 @@ coins=data.map(c=>({name:c.name,symbol:c.symbol.toLowerCase(),current_price:c.qu
 function show(data){
  document.getElementById('list').innerHTML=data.map(c=>`
  <div class="coin">
-  <div><b>${c.name}</b><br><small>${c.symbol.toUpperCase()}</small></div>
-  <div style="text-align:right"><b>$${c.current_price.toLocaleString()}</b><br>
+  <div><img src="https://static.coinpaprika.com/coin/${c.id}/logo.png" width="32" height="32" style="vertical-align:middle;margin-right:8px" onerror="this.style.display='none'"><b>${c.name}</b><br><small>${c.symbol.toUpperCase()}</small></div>
+<div style="text-align:right"><b>$${c.current_price<1?c.current_price.toFixed(4):c.current_price.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</b><br><small>₦${Math.round(c.current_price*ngn).toLocaleString()}</small><br>
   <span class="${c.price_change_percentage_24h>=0?'up':'down'}">${c.price_change_percentage_24h.toFixed(2)}%</span></div>
  </div>`).join('');
 }
